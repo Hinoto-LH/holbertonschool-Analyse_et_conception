@@ -43,6 +43,7 @@ components:
         - orderId
         - status
         - transactionId
+      additionalProperties: false
       properties:
         orderId:
           type: string
