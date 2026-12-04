@@ -15,3 +15,26 @@ Feature: Gouvernance et blocage des paiements frauduleux
     And la "Syldavie" figure au registre des embargos
     When le client soumet son paiement
     Then le paiement est accepté par la gouvernance
+
+  Scenario Outline: Blocage par la gouvernance selon la matrice de risque
+    Given le registre des embargos contient la "Syldavie" et la "Bordurie"
+    And un client standard avec une commande de <montant_cmd> euros vers la "<destination>"
+    When le client soumet son paiement
+    Then le paiement est <decision> par la gouvernance
+
+    Examples: Pays de livraison autorisé
+      | montant_cmd | destination | decision |
+      | 5000        | France      | accepté  |
+      | 10000       | France      | accepté  |
+      | 10001       | France      | accepté  |
+      | 50000       | France      | accepté  |
+
+    Examples: Pays de livraison sous embargo
+      | montant_cmd | destination | decision |
+      | 5000        | Syldavie    | accepté  |
+      | 9999        | Syldavie    | accepté  |
+      | 10000       | Syldavie    | accepté  |
+      | 10001       | Syldavie    | refusé   |
+      | 50000       | Syldavie    | refusé   |
+      | 10000       | Bordurie    | accepté  |
+      | 10001       | Bordurie    | refusé   |
